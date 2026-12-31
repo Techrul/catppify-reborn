@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "catppify"
+name = "catppify-reborn"
 version = "0.1.0"
 description = "Convert images to the Catppuccin color palette"
 readme = "README.md"
