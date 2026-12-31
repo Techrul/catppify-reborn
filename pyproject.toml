@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "catppify"
+version = "0.1.0"
+description = "Convert images to the Catppuccin color palette"
+readme = "README.md"
+license = "Unlicense"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["numpy", "Pillow"]
+
+[project.scripts]
+catppify = "catppify.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/catppify"]
+
+# The palettes stay at the top of the repo and are copied into the package.
+[tool.hatch.build.targets.wheel.force-include]
+"palette" = "catppify/palette"
