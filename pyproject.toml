@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "catppify-reborn"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Convert images to the Catppuccin color palette"
 readme = "README.md"
 license = "Unlicense"
@@ -14,6 +14,9 @@ dependencies = ["numpy", "Pillow"]
 
 [project.scripts]
 catppify = "catppify.cli:main"
+
+[tool.hatch.version]
+path = "src/catppify/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/catppify"]

@@ -1,17 +1,56 @@
-# Publishes to PyPI when you create a GitHub Release.
-# Uses PyPI "trusted publishing" (no API token needed); set it up at
-# https://pypi.org/manage/account/publishing/ before the first release.
+# Releases a new version when __version__ in src/catppify/__init__.py changes on master.
+# It runs the tests, uploads to PyPI and then creates the GitHub release.
+# Uses PyPI "trusted publishing" (no API token needed), which is set up for this
+# file name and the "pypi" environment.
 name: Publish to PyPI
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency: publish
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/catppify/__init__.py)
+          [ -n "$version" ] || { echo "No version found"; exit 1; }
+          tag=$(git ls-remote --tags origin "refs/tags/v$version")
+          if [ -z "$tag" ]; then new=true; else new=false; fi
+          echo "Version $version, new: $new"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: check
+    if: needs.check.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install . pytest && python -m pytest
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@v7
@@ -20,3 +59,24 @@ jobs:
           python-version: "3.12"
       - run: pip install build && python -m build
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  release:
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          if previous=$(git describe --tags --abbrev=0 2>/dev/null); then
+            git log "$previous..HEAD" --no-merges --format='- %s' > notes.md
+          else
+            echo "First release." > notes.md
+          fi
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
