@@ -121,3 +121,8 @@ def test_usage_errors(run, tmp_path, args):
     assert error.value.code == 2
     assert (tmp_path / "a.png").read_bytes() == before
     assert len(list(tmp_path.iterdir())) == 3
+
+
+def test_help_describes_every_palette():
+    for palette in available_palettes():
+        assert f"\n  {palette} " in cli.PALETTE_HELP

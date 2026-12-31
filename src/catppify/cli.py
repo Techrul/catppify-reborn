@@ -8,25 +8,63 @@ from . import __version__
 from .convert import NOISE_LEVELS, available_palettes, load_table, recolor, save
 
 
+DESCRIPTION = """\
+Recolor images to match the Catppuccin theme.
+
+Your original image is kept. The result is saved as generated.png in the
+current folder, unless you choose another name with -o."""
+
+PALETTE_HELP = """\
+color theme to use (default: mocha)
+  latte      light
+  frappe     dark, the softest of the dark ones
+  macchiato  darker
+  mocha      darkest official one
+  oled       nearly black (not an official one)"""
+
+NOISE_HELP = """\
+how much the theme's colors are mixed together, 0 to 4 (default: 4)
+  0  no mixing, only the exact theme colors (vivid and flat)
+  4  most mixing (soft and muted)"""
+
+SMOOTH_HELP = """\
+make skies and gradients look smooth instead of blocky
+(doesn't work with -n 0)"""
+
+OUTPUT_HELP = """\
+where to save the result, for example: wall.png, wall.jpg or wall.webp
+for several images, give a folder instead"""
+
+EXAMPLES = """\
+examples:
+  catppify wall.png                       convert with the default settings
+  catppify wall.png -o new.png            choose the name of the result
+  catppify wall.png -p latte              use the light theme
+  catppify wall.png -n 1                  get more vivid colors
+  catppify wall.png --smooth              avoid blocky skies and gradients
+  catppify one.png two.jpg -o converted   convert several into a folder"""
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
-        prog="catppify", description="Convert the image to match your setup!")
-    parser.add_argument("file", nargs="+", type=Path, help="File(s) to convert")
+        prog="catppify", usage="catppify IMAGE [IMAGE ...] [options]",
+        description=DESCRIPTION, epilog=EXAMPLES,
+        formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument(
-        "-p", "--palette", choices=available_palettes(), default="mocha",
-        help="Choose different palette (defaults to 'mocha')")
+        "file", nargs="+", type=Path, metavar="IMAGE", help="image(s) to convert")
     parser.add_argument(
-        "-n", "--noise", type=int, choices=NOISE_LEVELS, default=4,
-        help="Choose different noises (0 - lowest, 4 - highest, defaults to 4)")
+        "-p", "--palette", metavar="NAME", choices=available_palettes(),
+        default="mocha", help=PALETTE_HELP)
     parser.add_argument(
-        "-o", "--output", type=Path,
-        help="Output file, or a folder (required for several files). "
-             "Defaults to 'generated.png'")
+        "-n", "--noise", metavar="LEVEL", type=int, choices=NOISE_LEVELS,
+        default=4, help=NOISE_HELP)
     parser.add_argument(
-        "-s", "--smooth", action="store_true",
-        help="Blend between colors to reduce banding (needs noise 1 or higher)")
+        "-s", "--smooth", action="store_true", help=SMOOTH_HELP)
     parser.add_argument(
-        "--version", action="version", version=f"%(prog)s {__version__}")
+        "-o", "--output", metavar="PATH", type=Path, help=OUTPUT_HELP)
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}",
+        help="show the version")
     return parser
 
 
