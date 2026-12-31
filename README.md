@@ -1,4 +1,4 @@
-![](./example.png)
+![](https://raw.githubusercontent.com/Techrul/catppify-reborn/master/example.png)
 # Catppify Reborn
 This is a fork of the original project by raluvy95 (CatnowBlue), you can find that [here](https://github.com/raluvy95/catppify).<br>
 Convert your images to a Catppuccin theme! Supports transparent images and CLI only!
