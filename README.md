@@ -1,17 +1,7 @@
 ![](./example.png)
-# Catppify 
-Convert your image to use Catppuccin! Inspired by similar tool like [prismatica](https://github.com/ahmedmahmud/prismatica)<br>
-Supports transparent image and CLI only!
-
-# Installation
-Just clone this repo, it's that simple. To update, just `git pull`
-# Examples
-Generate image with default values (mocha and 4-level noise)
-```sh
-./catppify background.png
-```
-
-Generate image with latte as preferred palette and 2-level noise
-```sh
-./catppify background -p latte -n 2
-```
+# Catppify Reborn
+This is a fork of the original project by raluvy95 (CatnowBlue), you can find that [here](https://github.com/raluvy95/catppify).
+> [!WARNING]
+> This is vibe-coded using [Claude](https://claude.ai).
+> If you don't want to use a vibe-coded project please don't use this.
+> Alternatives include the [original](https://github.com/raluvy95/catppify) and [gowall](https://github.com/Achno/gowall) which is significantly more powerful.
