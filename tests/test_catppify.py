@@ -60,9 +60,10 @@ def test_smooth_gives_more_shades_and_keeps_alpha():
     assert np.array_equal(smooth[:, 3], ramp[0, :, 3])
 
 
-def test_default_output(run, tmp_path):
+def test_default_output(run, tmp_path, capsys):
     picture("in.png")
     assert run("in.png") == 0
+    assert capsys.readouterr().out == "Saved generated.png\n"
     assert (tmp_path / "generated.png").exists()
 
 

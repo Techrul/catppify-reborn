@@ -113,6 +113,7 @@ def main():
             with Image.open(source) as img:
                 result = recolor(img, table, args.smooth)
             save(result, target)
+            print(f"Saved {target}")
         except (OSError, ValueError, Image.DecompressionBombError) as error:
             print(f"catppify: error: {source}: {error}", file=sys.stderr)
             failed = True
