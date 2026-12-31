@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
 NOISE_LEVELS = range(5)
+NO_TRANSPARENCY = {"JPEG", "BMP", "DIB", "PPM"}
 
 
 def palette_dir():
@@ -44,11 +45,23 @@ def recolor(img, table, smooth=False):
     return Image.fromarray(pixels)
 
 
+def output_format(output):
+    """Return the format Pillow would save output as, or None if it can't."""
+    name = Image.registered_extensions().get(Path(output).suffix.lower())
+    return name if name in Image.SAVE else None
+
+
 def save(img, output):
     """Save img in the format given by the extension of output."""
-    if Path(output).suffix.lower() in (".jpg", ".jpeg"):
-        if img.getchannel("A").getextrema()[0] < 255:
-            raise ValueError("JPEG can't store transparency, use .png or .webp")
+    name = output_format(output)
+    alpha = img.getchannel("A")
+    if name in NO_TRANSPARENCY and alpha.getextrema()[0] < 255:
+        raise ValueError(f"{name} can't store transparency, use .png or .webp")
+    # GIF pixels are either fully see-through or fully solid.
+    if name == "GIF" and any(alpha.histogram()[1:255]):
+        raise ValueError("GIF can't store partial transparency, use .png or .webp")
+
+    if name == "JPEG":
         img.convert("RGB").save(output, quality=95)
     else:
         img.save(output)

@@ -73,11 +73,37 @@ def test_jpeg_output(run):
     assert Image.open("out.jpg").format == "JPEG"
 
 
-def test_jpeg_refuses_transparency(run, tmp_path, capsys):
+@pytest.mark.parametrize("extension", ["jpg", "jfif", "bmp", "dib", "ppm", "gif"])
+def test_refuses_to_lose_transparency(run, tmp_path, capsys, extension):
     Image.new("RGBA", (4, 4), (1, 2, 3, 100)).save("in.png")
-    assert run("in.png", "-o", "out.jpg") == 1
+    assert run("in.png", "-o", f"out.{extension}") == 1
     assert "transparency" in capsys.readouterr().err
-    assert not (tmp_path / "out.jpg").exists()
+    assert not (tmp_path / f"out.{extension}").exists()
+
+
+def test_gif_keeps_fully_transparent_areas(run):
+    img = Image.new("RGBA", (4, 4), (200, 30, 90, 255))
+    img.putpixel((0, 0), (0, 0, 0, 0))
+    img.save("in.png")
+    assert run("in.png", "-o", "out.gif") == 0
+    alpha = Image.open("out.gif").convert("RGBA").getchannel("A")
+    assert alpha.getpixel((0, 0)) == 0 and alpha.getpixel((2, 2)) == 255
+
+
+@pytest.mark.parametrize("name", ["out.jxl", "out"])
+def test_unknown_extension_suggests_others(run, capsys, name):
+    picture("in.png")
+    with pytest.raises(SystemExit):
+        run("in.png", "-o", name)
+    assert ".png, .jpg, .webp or .avif" in capsys.readouterr().err
+
+
+def test_default_output_does_not_overwrite_original(run, tmp_path):
+    picture("generated.png")
+    before = (tmp_path / "generated.png").read_bytes()
+    with pytest.raises(SystemExit):
+        run("generated.png")
+    assert (tmp_path / "generated.png").read_bytes() == before
 
 
 def test_rotated_photo_is_upright(run):
@@ -105,6 +131,7 @@ def test_bad_file_does_not_stop_the_rest(run, tmp_path, capsys):
 
 
 @pytest.mark.parametrize("args", [
+    ["a.png", "-o", "a.png"],          # overwrites the original
     ["a.png", "b.png"],                # no folder
     ["a.png", "b.png", "-o", "."],     # overwrites originals
     ["a.png", "a.jpg", "-o", "out"],   # same output name

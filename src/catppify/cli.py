@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 from . import __version__
-from .convert import NOISE_LEVELS, available_palettes, load_table, recolor, save
+from .convert import NOISE_LEVELS, available_palettes, load_table, output_format, recolor, save
 
 
 DESCRIPTION = """\
@@ -71,7 +71,14 @@ def build_parser():
 def plan_outputs(files, output):
     """Pair every input with its output path, or raise ValueError."""
     if len(files) == 1 and not (output and output.is_dir()):
-        return [(files[0], output or Path("generated.png"))]
+        target = output or Path("generated.png")
+        if output_format(target) is None:
+            raise ValueError(f"can't save as {target}, use a name ending in "
+                             ".png, .jpg, .webp or .avif")
+        if target.exists() and files[0].exists() and target.samefile(files[0]):
+            raise ValueError(f"{target} would overwrite the original, "
+                             "choose another name with -o")
+        return [(files[0], target)]
     if output is None:
         raise ValueError("several files need an output folder, for example: -o converted")
     if output.exists() and not output.is_dir():
