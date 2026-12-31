@@ -1,6 +1,7 @@
 ![](./example.png)
 # Catppify Reborn
-This is a fork of the original project by raluvy95 (CatnowBlue), you can find that [here](https://github.com/raluvy95/catppify).
+This is a fork of the original project by raluvy95 (CatnowBlue), you can find that [here](https://github.com/raluvy95/catppify).<br>
+Convert your images to a Catppuccin theme! Supports transparent images and CLI only!
 > [!WARNING]
 > This is vibe-coded using [Claude](https://www.anthropic.com/claude)
 > If you don't want to use a vibe-coded project please don't use this.
